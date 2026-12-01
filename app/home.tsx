@@ -1,5 +1,5 @@
 //React
-import { useContext, useEffect, useState } from "react"
+import { useCallback, useContext, useEffect, useRef, useState } from "react"
 
 //RN components
 import { ScrollView, StyleSheet } from "react-native"
@@ -26,76 +26,69 @@ import AppContext from "@/contexts"
 
 
 export default function HomeScreen() {
-  
   const [characters, setCharacters] = useState<Character[]>([])
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(2)
   const [isLoading, setIsLoading] = useState(false)
-  
-  const { 
-		textSearch,
-	} = useContext(AppContext)
-	
+  const isLoadingRef = useRef(false)
+
+  const {
+    textSearch,
+  } = useContext(AppContext)
+
   /**
    * This function loads the characters.
-   * @param paged 
-   * @returns 
+   * @param paged
+   * @param searchQuery
+   * @returns
    */
-	const loadCharacters = async (paged = 1, listCharacters: Character[] = []) => {
-		try {
-      
-      if(isLoading) {
+  const loadCharacters = useCallback(async (paged = 1, searchQuery = '') => {
+    try {
+      if (isLoadingRef.current) {
         return
       }
+      isLoadingRef.current = true
       setIsLoading(true)
       const filter: CharacterFilter = { page: paged }
-      if(textSearch) {
-        filter.name = textSearch
+      if (searchQuery) {
+        filter.name = searchQuery
       }
-			
+
       const resultJson = await myCharactersService.getCharacters(filter)
-      
-      setTotalPages(resultJson.data.info?.pages ? resultJson.data.info?.pages : 0)
-			setCharacters(resultJson.data.results ? [...listCharacters, ...resultJson.data.results] : [])
-			
-      setIsLoading(false) 
-		} catch(error) {
+
+      setTotalPages(resultJson.data.info?.pages ? resultJson.data.info.pages : 0)
+      setCharacters(prev => (
+        resultJson.data.results
+          ? (paged === 1 ? resultJson.data.results : [...prev, ...resultJson.data.results])
+          : []
+      ))
+    } catch {
       setTotalPages(0)
-			setCharacters([])
-      setIsLoading(false) 
-		}
-	}
-	
-  useEffect(() => {
-    loadCharacters(1, [])
+      setCharacters([])
+    } finally {
+      isLoadingRef.current = false
+      setIsLoading(false)
+    }
   }, [])
-  
-	useEffect(() => {
-    if(page > 1) {
-      loadCharacters(page, characters)
-    }
-	}, [page])
-  
-  
+
   useEffect(() => {
-    if(textSearch) {
-      if(page !== 1) {
-        setPage(1)
-      }
-      loadCharacters(1, [])
-    }
-	}, [textSearch])
-  
+    loadCharacters(page, textSearch)
+  }, [page, textSearch, loadCharacters])
+
+  useEffect(() => {
+    setPage(1)
+  }, [textSearch])
+
   return (
     <ThemedView style={tw`flex-1`}>
       <SafeAreaView>
         <ScrollView>
           <ThemedText testID="mainTitle" style={styles.mainTitle} type="title">Rick and Morty list</ThemedText>
           <SearchList />
-          <ListCharacters 
-            isLoading={isLoading} 
+          <ListCharacters
+            isLoading={isLoading}
             showLoadingAtEnd={true}
-            characters={characters} 
+            characters={characters}
           />
           {
             (page < totalPages && characters.length > 0 && !isLoading) && (

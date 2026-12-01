@@ -25,7 +25,7 @@ export default class RickMortyApiService {
 			const resultJson = await charactersService.getCharacters()
 			const resultData: Info<Character[]> = resultJson.data
 			return resultData.info ? resultData.info.count : 0
-		} catch(_error) {
+		} catch {
 			return 0
 		}
 	}
@@ -47,7 +47,7 @@ export default class RickMortyApiService {
 				this.fullList = [ ...this.fullList, ...resultData.results]
 			}
 			await this.loadAllDataCharacters(page + 1)	
-		} catch(_error) {
+		} catch {
 		}
 	}
 	

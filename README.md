@@ -36,7 +36,7 @@ A bare React Native application built with React Native 0.82.0, React 19, and Re
 - `npm run start`: Starts Metro packager
 - `npm run android`: Runs the Android app on an emulator/device
 - `npm run ios`: Runs the iOS app
-- `npm run android:build`: Builds the Release APK (`assembleRelease`)
+- `npm run android:build`: Builds, installs, and launches the Release APK on connected devices
 - `npm run android:clean`: Cleans the Android build cache
 - `npm run test`: Runs Jest tests
 - `npm run lint`: Runs ESLint

@@ -1,8 +1,8 @@
 //React
-import { useContext, useEffect, useState } from "react"
+import { useCallback, useContext, useEffect, useRef, useState } from "react"
 
 //RN components
-import { ScrollView, View, StyleSheet } from "react-native"
+import { ScrollView, View } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
 //Components
@@ -24,37 +24,36 @@ import AppContext from "@/contexts"
 
 
 export default function AdvancedSearch() {
-	const { 
+	const {
 		filterSpecie,
 		filterCharacters,
 		isFavorite,
 	} = useContext(AppContext)
-	
+
 	const [isLoading, setIsLoading] = useState(false)
 	const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(2)
-	
+	const [totalPages, setTotalPages] = useState(2)
 	const [characters, setCharacters] = useState<Character[]>([])
-	
-	
+	const isLoadingRef = useRef(false)
+
 	/**
 	 * This function is used to apply the filter by specie and starred
-	 * @param listCharacters 
-	 * @returns 
+	 * @param listCharacters
+	 * @returns
 	 */
-	const applyFilter = (listCharacters: Character[]) => {
+	const applyFilter = useCallback((listCharacters: Character[]) => {
 		const newResults = listCharacters.filter((itemCharacter: Character) => {
 			let condition = true
-			if(filterSpecie !== 'all') {
-				if(filterSpecie === 'human') {
+			if (filterSpecie !== 'all') {
+				if (filterSpecie === 'human') {
 					condition = condition && itemCharacter.species === 'Human'
 				} else {
 					condition = condition && itemCharacter.species !== 'Human'
 				}
 			}
-			
-			if(filterCharacters !== 'all') {
-				if(filterCharacters === 'starred') {
+
+			if (filterCharacters !== 'all') {
+				if (filterCharacters === 'starred') {
 					condition = condition && isFavorite(itemCharacter.id)
 				} else {
 					condition = condition && !isFavorite(itemCharacter.id)
@@ -62,7 +61,7 @@ export default function AdvancedSearch() {
 			}
 			return condition
 		})
-		
+
 		const newPaginationData: Info<Character[]> = {
 			info: {
 				count: newResults.length,
@@ -73,71 +72,65 @@ export default function AdvancedSearch() {
 			results: newResults,
 		}
 		return newPaginationData
-	}
-	
-	
+	}, [filterSpecie, filterCharacters, isFavorite])
+
 	/**
 	 * This function loads the characters.
-	 * @param paged 
-	 * @returns 
+	 * @param paged
+	 * @returns
 	 */
-	const loadCharacters = async (paged = 1) => {
+	const loadCharacters = useCallback(async (paged = 1) => {
 		try {
-			
-			if(isLoading) {
+			if (isLoadingRef.current) {
 				return
 			}
+			isLoadingRef.current = true
 			setIsLoading(true)
-			
+
 			const filter: CharacterFilter = {
 				page: paged,
 			}
-			
-			if(filterSpecie === 'human') {
+
+			if (filterSpecie === 'human') {
 				filter.species = filterSpecie
 			}
-			
+
 			const resultJson = await myCharactersService.getCharacters(filter)
-			
 			const resultData: Info<Character[]> = resultJson.data
-      
-			setTotalPages(resultData.info?.pages ? resultData.info?.pages : 0)
-			
-			if((filterSpecie === 'all' && filterCharacters === 'all') || (filterSpecie === 'human' && filterCharacters === 'all')) {
-				setCharacters(resultData.results ? [...characters,...resultData.results] : [])
+
+			setTotalPages(resultData.info?.pages ? resultData.info.pages : 0)
+
+			if ((filterSpecie === 'all' && filterCharacters === 'all') || (filterSpecie === 'human' && filterCharacters === 'all')) {
+				setCharacters(prev => (resultData.results ? (paged === 1 ? resultData.results : [...prev, ...resultData.results]) : []))
 			} else {
-				
 				/**
 				 * TODO: Implement a best solution to filter all the results paginated.
-				 *			await myRickMortyApiService.startLoadAllCharacters()
+				 *       await myRickMortyApiService.startLoadAllCharacters()
 				 */
-				
 				const resultPagination = applyFilter(resultData.results ? resultData.results : [])
-				
-				setCharacters(resultPagination.results ? [...characters,...resultPagination.results] : [])
+				setCharacters(prev => (resultPagination.results ? (paged === 1 ? resultPagination.results : [...prev, ...resultPagination.results]) : []))
 			}
-			
-			setIsLoading(false)
-		} catch(error) {
+		} catch {
 			setCharacters([])
+		} finally {
+			isLoadingRef.current = false
 			setIsLoading(false)
 		}
-	}
-	
+	}, [filterSpecie, filterCharacters, applyFilter])
+
 	useEffect(() => {
 		loadCharacters(page)
-	}, [page])
-		
-	
-  return (
-    <ThemedView style={tw`flex-1`}>
+	}, [page, loadCharacters])
+
+	return (
+		<ThemedView style={tw`flex-1`}>
 			<ScrollView>
-        <SafeAreaView>
+				<SafeAreaView>
 					<View>
-						<ListCharacters 
-							showResults={true} 
-							isLoading={isLoading} 
-							characters={characters} 
+						<ListCharacters
+							showResults={true}
+							isLoading={isLoading}
+							characters={characters}
 						/>
 						{
 							(page < totalPages && characters.length > 0 && !isLoading) && (
@@ -150,38 +143,8 @@ export default function AdvancedSearch() {
 							)
 						}
 					</View>
-        </SafeAreaView>
+				</SafeAreaView>
 			</ScrollView>
-    </ThemedView>
-  );
+		</ThemedView>
+	);
 }
-
-
-const styles = StyleSheet.create({
-	wrapImage: {
-		position: 'relative',
-	},
-	wrapHeart: {
-		borderWidth: 1,
-		borderStyle: 'solid',
-		borderColor: '#fff',
-		backgroundColor: '#fff',
-		borderRadius: 17.5,
-		overflow: 'hidden',
-		position: 'absolute',
-		bottom: 0,
-		left: 70,
-		height: 35,
-		width: 35,
-	},
-	touchHeart: {
-		justifyContent: 'center',
-		alignItems: 'center',
-		height: '100%',
-		width: '100%',
-	},
-	heart: {
-		resizeMode: 'contain',
-		width: '70%',
-	},
-})

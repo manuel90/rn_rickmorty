@@ -3,17 +3,17 @@ import { createContext } from "react";
 
 const initialValue = {
 	filterCharacters: 'all',
-	setFilterCharacters: (filterValue: string) => {},
-	
+	setFilterCharacters: (_filterValue: string) => {},
+
 	filterSpecie: 'all',
-	setFilterSpecie: (filterValue: string) => {},
-	
-	isFavorite: (characterId: number) : boolean => false,
-	addFavorite: (characerId: number) => {},
-	removeFavorite: (characerId: number) => {},
-	
+	setFilterSpecie: (_filterValue: string) => {},
+
+	isFavorite: (_characterId: number): boolean => false,
+	addFavorite: (_characterId: number) => {},
+	removeFavorite: (_characterId: number) => {},
+
 	textSearch: '',
-	setTextSearch: (text: string) => {}
+	setTextSearch: (_text: string) => {},
 }
 
 export default createContext(initialValue)

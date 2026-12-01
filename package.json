@@ -1,12 +1,12 @@
 {
   "name": "rickandmorty",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "scripts": {
     "start": "react-native start",
     "android": "react-native run-android",
     "android:clean": "cd android && ./gradlew clean && cd ..",
-    "android:build": "cd android && ./gradlew assembleRelease && cd ..",
+    "android:build": "react-native run-android --mode=release --no-packager",
     "ios": "react-native run-ios",
     "test": "jest",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
