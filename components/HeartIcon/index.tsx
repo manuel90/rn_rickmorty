@@ -1,20 +1,19 @@
 //RC components
-import { Image, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
 //Interfaces & types
 import { HeartIconProps } from "@/types";
 
-//Assets
-const favIcon = require('./assets/heart_green.jpg')
-const notFavIcon = require('./assets/heart_gray.jpg')
+//Icons
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 
 export default function HeartIcon({ type, style }: HeartIconProps) {
 	return (
-		<>
-			<Image
-				style={StyleSheet.flatten([style])}
-				source={type === 'fill' ? favIcon : notFavIcon}
-			/>
-		</>
+		<MaterialIcons
+			name={type === 'fill' ? 'favorite' : 'favorite-border'}
+			size={24}
+			color={type === 'fill' ? '#11B0C8' : '#A0A0A0'}
+			style={StyleSheet.flatten([style])}
+		/>
 	)
 }

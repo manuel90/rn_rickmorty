@@ -1,0 +1,126 @@
+name: Post Merge Flow
+
+on:
+  pull_request:
+    types:
+      - closed
+    branches:
+      - development
+
+permissions:
+  contents: write
+
+jobs:
+  post-merge-actions:
+    if: github.event.pull_request.merged == true && startsWith(github.head_ref, 'dev_build/')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: development
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Android Dev APK
+        run: |
+          cd android
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Locate APK file
+        id: locate_apk
+        run: |
+          APK_PATH=$(find android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -1)
+          if [ -z "$APK_PATH" ]; then
+            echo "Error: Release APK not found!"
+            exit 1
+          fi
+          echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "Found APK at $APK_PATH"
+
+      - name: Get Release Tag
+        run: |
+          # Extract the version part from dev_build/vXXXX
+          TAG_NAME=$(echo "${{ github.head_ref }}" | sed 's|^dev_build/||')
+          VERSION_NAME=$(grep -oE 'versionName "[^"]+"' android/app/build.gradle | awk '{print $2}' | tr -d '"')
+          echo "tag_name=$TAG_NAME" >> $GITHUB_ENV
+          echo "release_name=$TAG_NAME - App version: ${VERSION_NAME}" >> $GITHUB_ENV
+
+      - name: Create GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.tag_name }}
+          target_commitish: development
+          name: ${{ env.release_name }}
+          generate_release_notes: true
+          files: ${{ steps.locate_apk.outputs.apk_path }}
+
+      - name: Upload Dev APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-apk
+          path: ${{ steps.locate_apk.outputs.apk_path }}
+          if-no-files-found: error
+
+      - name: Delete merged branch
+        run: |
+          git push origin --delete ${{ github.head_ref }} || echo "Branch already deleted or cannot be deleted"
+
+      - name: Create new branch and update versions
+        run: |
+          # Bump patch version in package.json
+          npm version patch --no-git-tag-version
+
+          # Extract new version
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          NEW_BRANCH="dev_build/v${PACKAGE_VERSION}"
+
+          # Create and checkout new branch
+          git checkout -b $NEW_BRANCH
+
+          # --- Update Android version ---
+          GRADLE_FILE="android/app/build.gradle"
+          if [ -f "$GRADLE_FILE" ]; then
+            CURRENT_VERSION_CODE=$(grep -oE 'versionCode [0-9]+' "$GRADLE_FILE" | awk '{print $2}')
+            if [ -n "$CURRENT_VERSION_CODE" ]; then
+              CURRENT_VERSION_NAME=$(grep -oE 'versionName "[^"]+"' "$GRADLE_FILE" | awk '{print $2}' | tr -d '"')
+              
+              IFS='.' read -ra VERSION_PARTS <<< "$CURRENT_VERSION_NAME"
+              LAST_INDEX=$((${#VERSION_PARTS[@]} - 1))
+              LAST_PART=${VERSION_PARTS[$LAST_INDEX]}
+              NEW_LAST_PART=$((LAST_PART + 1))
+              VERSION_PARTS[$LAST_INDEX]=$NEW_LAST_PART
+              NEW_VERSION_NAME=$(IFS='.' ; echo "${VERSION_PARTS[*]}")
+              NEW_VERSION_CODE=$((${VERSION_PARTS[0]:-0} * 100000000 + ${VERSION_PARTS[1]:-0} * 10000000 + ${VERSION_PARTS[2]:-0}))
+              
+              sed -i -e "s/versionCode $CURRENT_VERSION_CODE/versionCode $NEW_VERSION_CODE/" "$GRADLE_FILE"
+              sed -i -e "s/versionName \"$CURRENT_VERSION_NAME\"/versionName \"$NEW_VERSION_NAME\"/" "$GRADLE_FILE"
+              echo "Updating Android versionCode to $NEW_VERSION_CODE and versionName to $NEW_VERSION_NAME"
+            fi
+          else
+            echo "Warning: $GRADLE_FILE does not exist. Skipping Android version update."
+          fi
+
+          # Commit and Push
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add package.json
+          if [ -f "$GRADLE_FILE" ]; then
+            git add "$GRADLE_FILE"
+          fi
+          git commit -m "Next version"
+          git push origin $NEW_BRANCH
