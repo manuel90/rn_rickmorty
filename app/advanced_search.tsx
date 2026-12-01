@@ -1,19 +1,13 @@
 //React
 import { useContext, useEffect, useState } from "react"
 
-//Expo
-import { Stack, useNavigation } from "expo-router"
-
 //RN components
 import { ScrollView, SafeAreaView, View, StyleSheet } from "react-native"
 
-
 //Components
 import ThemedView from "@/components/ThemedView"
-import BackLeftButton from "@/components/BackLeftButton"
 import ThemedOutlineButton from "@/components/ThemedOutlineButton"
 import ListCharacters from "@/components/ListCharacters"
-import ThemedText from "@/components/ThemedText"
 
 //Services
 import { myCharactersService } from "@/services"
@@ -28,12 +22,7 @@ import tw from "twrnc"
 import AppContext from "@/contexts"
 
 
-
-
 export default function AdvancedSearch() {
-	
-	const navigation = useNavigation();
-	
 	const { 
 		filterSpecie,
 		filterCharacters,
@@ -143,23 +132,6 @@ export default function AdvancedSearch() {
     <ThemedView style={tw`flex-1`}>
 			<ScrollView>
         <SafeAreaView>
-					<Stack.Screen
-						options={{
-							headerLeft: () => <BackLeftButton />,
-							headerTitle: () => <ThemedText>Advanced search</ThemedText>,
-							headerRight: () => (
-								<ThemedOutlineButton 
-									onPress={() => {
-										if(navigation.canGoBack()) {
-											navigation.goBack()
-										}
-									}}
-									disabled={false}
-									text="Done"
-								/>
-							),
-						}}
-					/>
 					<View>
 						<ListCharacters 
 							showResults={true} 
@@ -193,7 +165,7 @@ const styles = StyleSheet.create({
 		borderStyle: 'solid',
 		borderColor: '#fff',
 		backgroundColor: '#fff',
-		borderRadius: '50%',
+		borderRadius: 17.5,
 		overflow: 'hidden',
 		position: 'absolute',
 		bottom: 0,

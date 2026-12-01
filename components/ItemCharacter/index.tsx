@@ -4,8 +4,9 @@ import { useContext } from "react";
 //RC components
 import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
 
-//Expo
-import { Link } from "expo-router";
+//Navigation
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 //Components
 import HeartIcon from "@/components/HeartIcon";
@@ -13,6 +14,7 @@ import ThemedText from "@/components/ThemedText";
 
 //Interfaces & types
 import { ItemCharacterProps } from "@/types";
+import { RootStackParamList } from "@/types/navigation";
 
 //Constans
 import { Colors } from "@/constants";
@@ -23,8 +25,10 @@ import tw from "twrnc";
 //Context
 import AppContext from "@/contexts";
 
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
 export default function ItemCharacter({ character }: ItemCharacterProps) {
-	
+	const navigation = useNavigation<NavigationProp>();
 	
 	const { 
 		isFavorite,
@@ -32,10 +36,8 @@ export default function ItemCharacter({ character }: ItemCharacterProps) {
 		removeFavorite, 
 	} = useContext(AppContext)
 	
-	
-	const hrefData = {
-		pathname: '/single' as '/single',
-		params: {
+	const handlePress = () => {
+		navigation.navigate('Single', {
 			characterJson: JSON.stringify({
 				id: character.id,
 				name: character.name,
@@ -44,7 +46,7 @@ export default function ItemCharacter({ character }: ItemCharacterProps) {
 				gender: character.gender,
 				image: character.image,
 			})
-		}
+		})
 	}
 		
 	return (
@@ -52,17 +54,19 @@ export default function ItemCharacter({ character }: ItemCharacterProps) {
 			<View>
 				<View style={styles.innerCard}>
 					<View style={styles.circleWrapImage}>
-						<Link href={hrefData}>
+						<TouchableOpacity onPress={handlePress}>
 							<Image
 								style={styles.circleImage}
 								source={{
 									uri: character.image,
 								}}
 							/>
-						</Link>
+						</TouchableOpacity>
 					</View>
 					<View style={tw`flex-1 mx-4`}>
-						<Link href={hrefData} numberOfLines={1}><ThemedText type="subtitle" numberOfLines={1}>{character.name}</ThemedText></Link>
+						<TouchableOpacity onPress={handlePress}>
+							<ThemedText type="subtitle" numberOfLines={1}>{character.name}</ThemedText>
+						</TouchableOpacity>
 						<ThemedText style={styles.specie} numberOfLines={1}>{character.species}</ThemedText>
 					</View>
 					<View style={styles.wrapButton}>
@@ -95,7 +99,7 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderStyle: 'solid',
 		borderColor: '#fff',
-		borderRadius: '50%',
+		borderRadius: 25,
 		backgroundColor: '#fff',
 		overflow: 'hidden',
 		height: 50,
@@ -122,7 +126,7 @@ const styles = StyleSheet.create({
 		color: '#000',
 		fontSize: 18,
 		lineHeight: 18,
-		fontWeight: 700,
+		fontWeight: '700',
 		marginBottom: 10,
 	},
 	
@@ -141,7 +145,7 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderStyle: 'solid',
 		borderColor: '#fff',
-		borderRadius: '50%',
+		borderRadius: 20,
 		backgroundColor: '#fff',
 		overflow: 'hidden',
 		height: 40,
@@ -150,17 +154,13 @@ const styles = StyleSheet.create({
 	
 	imageFavorite: {
 		resizeMode: 'contain',
-		position: 'absolute',
-		top: '50%',
-		left: '50%',
-		transform: 'translate(-50%,-50%)',
 		width: '70%',
 	},
 	
 	specie: {
 		fontSize: 14,
 		lineHeight: 14,
-		fontWeight: 500,
+		fontWeight: '500',
 		color: Colors.grayText,
 	},
 })

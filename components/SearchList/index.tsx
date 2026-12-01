@@ -5,7 +5,8 @@ import { useContext, useEffect, useRef, useState } from "react"
 import { Dimensions, Image, StyleSheet, TextInput, TouchableOpacity, View } from "react-native"
 
 //Hooks
-import { router } from "expo-router"
+import { useNavigation } from "@react-navigation/native"
+import { NativeStackNavigationProp } from "@react-navigation/native-stack"
 
 //Modules
 import RBSheet from 'react-native-raw-bottom-sheet'
@@ -21,6 +22,7 @@ import { Colors, Radius } from "@/constants"
 
 //Interfaces & types
 import { RBSheetRef } from "@/types"
+import { RootStackParamList } from "@/types/navigation"
 
 //Tailwind
 import tw from "twrnc"
@@ -33,10 +35,10 @@ const backImage = require('./assets/btn_back.png')
 //Context
 import AppContext from "@/contexts";
 
-
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function SearchList() {
-	
+	const navigation = useNavigation<NavigationProp>()
 	const refRBSheet = useRef<RBSheetRef>(null)
 	
 	const { 
@@ -164,7 +166,7 @@ export default function SearchList() {
 						disabled={isDisabledButtonFilter}
 						onPress={() => {
 							refRBSheet.current?.close()
-							router.push('/advanced_search')
+							navigation.navigate('AdvancedSearch')
 						}}
 						text="Filter"
 					/>

@@ -1,7 +1,6 @@
 import * as React from "react"
 
 import { render, screen } from '@testing-library/react-native'
-import { Stack } from "expo-router"
 
 //Components
 import ThemedText from "@/components/ThemedText"
@@ -41,7 +40,7 @@ describe('basic components render', () => {
   
   it(`RoundedImage renders correctly`, () => {
   
-    render(<RoundedImage height="100" width="100" source={require('./assets/icon.png')} />);
+    render(<RoundedImage height={100} width={100} source={require('./assets/icon.png')} />);
     
     expect(screen.getByTestId('imageCircle')).toBeTruthy();
   

@@ -1,4 +1,4 @@
-import { ImageStyle, type StyleProp, type TextProps, TouchableOpacityProps, type ViewProps, ViewStyle } from "react-native";
+import { ImageStyle, TextStyle, type StyleProp, type TextProps, TouchableOpacityProps, type ViewProps, ViewStyle } from "react-native";
 import { type Character, type Info } from "rickmortyapi";
 
 export type StyleCompProp<T> = {
@@ -37,7 +37,7 @@ export type ItemLabeledProps = {
 	value: string;
 }
 
-export type HeartIconProps = StyleCompProp<ImageStyle> & {
+export type HeartIconProps = StyleCompProp<TextStyle> & {
 	type: 'fill' | 'empty';
 }
 

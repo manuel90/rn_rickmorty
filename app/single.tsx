@@ -1,14 +1,11 @@
 //React
 import { useContext } from "react"
 
-//Expo
-import { Stack } from "expo-router"
-
 //RN components
 import { ScrollView, SafeAreaView, View, TouchableOpacity, StyleSheet } from "react-native"
 
 //Hooks
-import { useLocalSearchParams } from "expo-router"
+import { useRoute, RouteProp } from "@react-navigation/native"
 
 //Components
 import ThemedText from "@/components/ThemedText"
@@ -16,10 +13,10 @@ import ThemedView from "@/components/ThemedView"
 import RoundedImage from "@/components/RoundedImage"
 import ItemLabeled from "@/components/ItemLabeled"
 import HeartIcon from "@/components/HeartIcon"
-import BackLeftButton from "@/components/BackLeftButton"
 
 //Interfaces & types
 import { CharacterPreview } from "@/types"
+import { RootStackParamList } from "@/types/navigation"
 
 //Tailwind
 import tw from "twrnc"
@@ -27,13 +24,11 @@ import tw from "twrnc"
 //Context
 import AppContext from "@/contexts"
 
-export default function Single() {
+type SingleScreenRouteProp = RouteProp<RootStackParamList, 'Single'>;
 
-	const { characterJson } = useLocalSearchParams();
-	
-	if(characterJson instanceof Array) {
-		throw new Error("Invalid character data.")
-	}
+export default function Single() {
+	const route = useRoute<SingleScreenRouteProp>();
+	const { characterJson } = route.params;
 	
 	const myCharacterPreview: CharacterPreview = JSON.parse(characterJson) 
 	
@@ -47,12 +42,6 @@ export default function Single() {
     <ThemedView style={tw`flex-1`}>
 			<ScrollView>
         <SafeAreaView>
-					<Stack.Screen
-						options={{
-							headerLeft: () => <BackLeftButton />,
-							headerTitle: () => '',
-						}}
-					/>
 					<View style={styles.wrapImage}>
 						<RoundedImage height={100} width={100} source={{ uri: myCharacterPreview.image }} />
 						<View
@@ -96,7 +85,7 @@ const styles = StyleSheet.create({
 		borderStyle: 'solid',
 		borderColor: '#fff',
 		backgroundColor: '#fff',
-		borderRadius: '50%',
+		borderRadius: 17.5,
 		overflow: 'hidden',
 		position: 'absolute',
 		bottom: 0,
@@ -118,6 +107,6 @@ const styles = StyleSheet.create({
 	name: {
 		fontSize: 30,
 		lineHeight: 33,
-		fontWeight: 700,
+		fontWeight: '700',
 	},
 })

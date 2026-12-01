@@ -4,9 +4,6 @@ import { useContext, useEffect, useState } from "react"
 //RN components
 import { ScrollView, SafeAreaView, StyleSheet } from "react-native"
 
-//Expo
-import { Stack } from "expo-router"
-
 //RickMorty API
 import { type Character, CharacterFilter } from "rickmortyapi"
 
@@ -92,11 +89,6 @@ export default function HomeScreen() {
     <ThemedView style={tw`flex-1`}>
       <SafeAreaView>
         <ScrollView>
-          <Stack.Screen
-            options={{
-              headerShown: false,
-            }}
-          />
           <ThemedText testID="mainTitle" style={styles.mainTitle} type="title">Rick and Morty list</ThemedText>
           <SearchList />
           <ListCharacters 
@@ -124,4 +116,3 @@ const styles = StyleSheet.create({
     marginVertical: 20,
   },
 })
-
