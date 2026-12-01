@@ -2,7 +2,8 @@
 import { useContext, useEffect, useState } from "react"
 
 //RN components
-import { ScrollView, SafeAreaView, StyleSheet } from "react-native"
+import { ScrollView, StyleSheet } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 //RickMorty API
 import { type Character, CharacterFilter } from "rickmortyapi"

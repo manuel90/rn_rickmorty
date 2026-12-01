@@ -2,7 +2,8 @@
 import { useContext, useEffect, useState } from "react"
 
 //RN components
-import { ScrollView, SafeAreaView, View, StyleSheet } from "react-native"
+import { ScrollView, View, StyleSheet } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 //Components
 import ThemedView from "@/components/ThemedView"

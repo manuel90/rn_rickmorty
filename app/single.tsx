@@ -2,7 +2,8 @@
 import { useContext } from "react"
 
 //RN components
-import { ScrollView, SafeAreaView, View, TouchableOpacity, StyleSheet } from "react-native"
+import { ScrollView, View, TouchableOpacity, StyleSheet } from "react-native"
+import { SafeAreaView } from "react-native-safe-area-context"
 
 //Hooks
 import { useRoute, RouteProp } from "@react-navigation/native"
@@ -99,10 +100,7 @@ const styles = StyleSheet.create({
 		height: '100%',
 		width: '100%',
 	},
-	heart: {
-		resizeMode: 'contain',
-		width: '70%',
-	},
+	heart: {},
 	
 	name: {
 		fontSize: 30,

@@ -1,4 +1,7 @@
-import { Character, getCharacters, Info } from "rickmortyapi"
+import { Character, Info } from "rickmortyapi"
+import CharactersService from "./CharactersService"
+
+const charactersService = new CharactersService()
 
 /**
  * This service is used to apply the filter by specie and starred to all the characters. (This should be implemented in the API)
@@ -19,10 +22,10 @@ export default class RickMortyApiService {
 	
 	async getTotalPages() {
 		try {
-			const resultJson = await getCharacters()
+			const resultJson = await charactersService.getCharacters()
 			const resultData: Info<Character[]> = resultJson.data
 			return resultData.info ? resultData.info.count : 0
-		} catch(error) {
+		} catch(_error) {
 			return 0
 		}
 	}
@@ -35,7 +38,7 @@ export default class RickMortyApiService {
 				return
 			}
 			
-			const resultJson = await getCharacters({
+			const resultJson = await charactersService.getCharacters({
 				page,
 			})
 			const resultData: Info<Character[]> = resultJson.data
@@ -44,7 +47,7 @@ export default class RickMortyApiService {
 				this.fullList = [ ...this.fullList, ...resultData.results]
 			}
 			await this.loadAllDataCharacters(page + 1)	
-		} catch(error) {
+		} catch(_error) {
 		}
 	}
 	

@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+  createNativeStackNavigator,
+  NativeStackNavigationProp,
+} from '@react-navigation/native-stack';
 import AppContext from '@/contexts';
-import HomeScreen from '@/app/index';
+import HomeScreen from '@/app/home';
 import SingleScreen from '@/app/single';
 import AdvancedSearchScreen from '@/app/advanced_search';
 import BackLeftButton from '@/components/BackLeftButton';
@@ -11,6 +15,23 @@ import ThemedOutlineButton from '@/components/ThemedOutlineButton';
 import { RootStackParamList } from '@/types/navigation';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const renderBackLeftButton = () => <BackLeftButton />;
+const renderEmptyTitle = () => null;
+const renderAdvancedSearchTitle = () => <ThemedText>Advanced search</ThemedText>;
+const renderAdvancedSearchRight = (
+  navigation: NativeStackNavigationProp<RootStackParamList, 'AdvancedSearch'>,
+) => (
+  <ThemedOutlineButton
+    onPress={() => {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }}
+    disabled={false}
+    text="Done"
+  />
+);
 
 export default function App() {
   const [filterCharacters, setFilterCharacters] = useState('all');
@@ -44,57 +65,49 @@ export default function App() {
   };
 
   return (
-    <AppContext.Provider value={contextApp}>
-      <NavigationContainer>
-        <Stack.Navigator
-          initialRouteName="Home"
-          screenOptions={{
-            headerStyle: {
-              backgroundColor: '#fff',
-            },
-            headerTintColor: '#000',
-            headerTitleStyle: {
-              fontWeight: 'bold',
-            },
-            headerShadowVisible: false,
-          }}
-        >
-          <Stack.Screen
-            name="Home"
-            component={HomeScreen}
-            options={{
-              headerShown: false,
+    <SafeAreaProvider>
+      <AppContext.Provider value={contextApp}>
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName="Home"
+            screenOptions={{
+              headerStyle: {
+                backgroundColor: '#fff',
+              },
+              headerTintColor: '#000',
+              headerTitleStyle: {
+                fontWeight: 'bold',
+              },
+              headerShadowVisible: false,
             }}
-          />
-          <Stack.Screen
-            name="Single"
-            component={SingleScreen}
-            options={{
-              headerLeft: () => <BackLeftButton />,
-              headerTitle: () => null,
-            }}
-          />
-          <Stack.Screen
-            name="AdvancedSearch"
-            component={AdvancedSearchScreen}
-            options={({ navigation }) => ({
-              headerLeft: () => <BackLeftButton />,
-              headerTitle: () => <ThemedText>Advanced search</ThemedText>,
-              headerRight: () => (
-                <ThemedOutlineButton
-                  onPress={() => {
-                    if (navigation.canGoBack()) {
-                      navigation.goBack();
-                    }
-                  }}
-                  disabled={false}
-                  text="Done"
-                />
-              ),
-            })}
-          />
-        </Stack.Navigator>
-      </NavigationContainer>
-    </AppContext.Provider>
+          >
+            <Stack.Screen
+              name="Home"
+              component={HomeScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name="Single"
+              component={SingleScreen}
+              options={{
+                headerLeft: renderBackLeftButton,
+                headerTitle: renderEmptyTitle,
+              }}
+            />
+            <Stack.Screen
+              name="AdvancedSearch"
+              component={AdvancedSearchScreen}
+              options={({ navigation }) => ({
+                headerLeft: renderBackLeftButton,
+                headerTitle: renderAdvancedSearchTitle,
+                headerRight: () => renderAdvancedSearchRight(navigation),
+              })}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </AppContext.Provider>
+    </SafeAreaProvider>
   );
 }

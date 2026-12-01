@@ -142,6 +142,7 @@ const styles = StyleSheet.create({
 	},
 	innerButton: {
 		justifyContent: "center",
+		alignItems: "center",
 		borderWidth: 1,
 		borderStyle: 'solid',
 		borderColor: '#fff',
@@ -152,10 +153,7 @@ const styles = StyleSheet.create({
 		width: 40,
 	},
 	
-	imageFavorite: {
-		resizeMode: 'contain',
-		width: '70%',
-	},
+	imageFavorite: {},
 	
 	specie: {
 		fontSize: 14,
