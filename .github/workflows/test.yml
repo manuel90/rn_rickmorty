@@ -1,0 +1,48 @@
+name: Lint & Test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [master, development]
+
+jobs:
+  lint-and-test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.5
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint (ESLint)
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Run tests
+        run: npm run test -- --watchAll=false
+        env:
+          CI: true
+
+      - name: ALL CHECKS PASSED
+        run: |
+          echo ""
+          echo "ALL CHECKS PASSED"
+          echo "Lint: PASSED"
+          echo "Typecheck: PASSED"
+          echo "Tests: PASSED"
+          echo "Ready for review or merge."
+          echo ""

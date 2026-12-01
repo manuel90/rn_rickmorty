@@ -1,45 +1,42 @@
-React Native Rick and Morty App
-====================
+# Rick and Morty React Native App
 
+A bare React Native application built with React Native 0.82.0, React 19, and React Navigation.
 
-## Installation using Docker
-It's required: 
+## Prerequisites
 
-* React Native 0.76.5
-* This project uses Node 20.14.0
+- Node.js >= 20
+- JDK 17
+- Android SDK with Android 15 (API 36) / NDK installed
+- CocoaPods (for iOS on macOS)
 
+## Getting Started
 
-# Welcome to your Expo app
-
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
-
-## Get started
-
-1. Install dependencies
-
+1. **Install dependencies**:
    ```bash
    npm install
    ```
 
-2. Start the app
-
+2. **Start Metro bundler**:
    ```bash
-    npm run start
+   npm start
    ```
 
-In the output, you'll find options to open the app in a
+3. **Run on Android**:
+   ```bash
+   npm run android
+   ```
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo (<b>Recommended</b>)
+4. **Run on iOS**:
+   ```bash
+   npm run ios
+   ```
 
+## Available Scripts
 
-## Tests
-
-When you're ready, run:
-
-```bash
-npm run test
-```
-
+- `npm run start`: Starts Metro packager
+- `npm run android`: Runs the Android app on an emulator/device
+- `npm run ios`: Runs the iOS app
+- `npm run android:build`: Builds, installs, and launches the Release APK on connected devices
+- `npm run android:clean`: Cleans the Android build cache
+- `npm run test`: Runs Jest tests
+- `npm run lint`: Runs ESLint

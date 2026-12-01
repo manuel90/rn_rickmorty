@@ -1,37 +1,34 @@
 //RN components
-import { Image, StyleSheet, TouchableOpacity } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
 
-//Hooks
-import { useNavigation } from "expo-router";
+//Navigation
+import { useNavigation } from "@react-navigation/native";
 
-//Assets
-const backImage = require('./assets/btn_back.png')
+//Icons
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 
 export default function BackLeftButton() {
-	useNavigation
 	const navigation = useNavigation()
 
 	return (
-		<>
-			<TouchableOpacity onPress={() => {
+		<TouchableOpacity 
+			testID="backImage"
+			onPress={() => {
 				if(navigation.canGoBack()) {
 					navigation.goBack()
 				}
-			}}>
-				<Image
-					testID="backImage"
-					style={styles.imageButton}
-					source={backImage}
-				/>
-			</TouchableOpacity>
-		</>
+			}}
+			style={styles.button}
+		>
+			<MaterialIcons name="arrow-back-ios" size={22} color="#000" />
+		</TouchableOpacity>
 	)
 }
 
 const styles = StyleSheet.create({
-	imageButton: {
-		resizeMode: 'contain',
-		height: 25,
-		width: 30,
+	button: {
+		padding: 5,
+		justifyContent: 'center',
+		alignItems: 'center',
 	},
 })

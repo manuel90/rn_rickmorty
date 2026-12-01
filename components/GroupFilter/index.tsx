@@ -1,10 +1,10 @@
 //React
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 //RN components
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 
-//Conponents
+//Components
 import ThemedText from "@/components/ThemedText";
 
 //Interfaces & types
@@ -14,14 +14,15 @@ import { GroupFilterProps, ItemFilter } from "@/types";
 import { Radius, Colors } from "@/constants";
 
 
-export default function GroupFilter({ title, options, active, style, onChangeOption = (newVal: string) => {} }: GroupFilterProps) {
-	
+export default function GroupFilter({ title, options, active, style, onChangeOption = (_newVal: string) => {} }: GroupFilterProps) {
 	const [selected, setSelected] = useState(active)
-	
+	const onChangeOptionRef = useRef(onChangeOption)
+	onChangeOptionRef.current = onChangeOption
+
 	useEffect(() => {
-		onChangeOption(selected)
+		onChangeOptionRef.current(selected)
 	}, [selected])
-	
+
 	return (
 		<>
 			<View style={style}>
@@ -29,9 +30,9 @@ export default function GroupFilter({ title, options, active, style, onChangeOpt
 				<View style={styles.wrapOptions}>
 					{
 						options.map((item: ItemFilter, indexItemFilter: number) => (
-							<TouchableOpacity 
+							<TouchableOpacity
 								key={`indexItemFilter${indexItemFilter}`}
-								style={StyleSheet.flatten([styles.itemFilter, item.id === selected ? styles.itemFilterActive : undefined])} 
+								style={StyleSheet.flatten([styles.itemFilter, item.id === selected ? styles.itemFilterActive : undefined])}
 								onPress={() => {
 									setSelected(item.id)
 								}}
@@ -46,7 +47,7 @@ export default function GroupFilter({ title, options, active, style, onChangeOpt
 
 const styles = StyleSheet.create({
 	wrapGroup: {
-		
+
 	},
 	groupTitle: {
 		marginBottom: 10,
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
 	},
 	itemFilterText: {
 		textAlign: 'center',
-		fontWeight: 700,
+		fontWeight: '700',
 	},
 	itemFilterActive: {
 		backgroundColor: Colors.purpleBg,
