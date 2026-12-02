@@ -36,8 +36,8 @@ android {
         applicationId "com.mlopezlara90.rickandmorty"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 110000000
+        versionName "1.1"
     }
 
     signingConfigs {
