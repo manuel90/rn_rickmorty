@@ -25,6 +25,7 @@ import AppContext from "@/contexts"
 
 export default function AdvancedSearch() {
 	const {
+		textSearch,
 		filterSpecie,
 		filterCharacters,
 		isFavorite,
@@ -91,6 +92,10 @@ export default function AdvancedSearch() {
 				page: paged,
 			}
 
+			if (textSearch) {
+				filter.name = textSearch
+			}
+
 			if (filterSpecie === 'human') {
 				filter.species = filterSpecie
 			}
@@ -116,7 +121,11 @@ export default function AdvancedSearch() {
 			isLoadingRef.current = false
 			setIsLoading(false)
 		}
-	}, [filterSpecie, filterCharacters, applyFilter])
+	}, [textSearch, filterSpecie, filterCharacters, applyFilter])
+
+	useEffect(() => {
+		setPage(1)
+	}, [textSearch, filterSpecie, filterCharacters])
 
 	useEffect(() => {
 		loadCharacters(page)
