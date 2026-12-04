@@ -69,16 +69,22 @@ export default function SearchList() {
 					style={styles.input} 
 					placeholder="Search or filter results" 
 					onChangeText={(text) => {
-						if(text) {
-							setSearch(text.trim())
-						}
+						setSearch(text)
 					}}
 					onBlur={() => {
 						setTextSearch(search.trim())
 					}}
+					onSubmitEditing={() => {
+						setTextSearch(search.trim())
+					}}
 				/>
 				<TouchableOpacity
-					onPress={() => refRBSheet.current?.open()}
+					testID="openFilterButton"
+					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+					onPress={() => {
+						setTextSearch(search.trim())
+						refRBSheet.current?.open()
+					}}
 				>
 					<Image
 						style={styles.searchIcon}
@@ -165,6 +171,7 @@ export default function SearchList() {
 					<ThemedButton
 						disabled={isDisabledButtonFilter}
 						onPress={() => {
+							setTextSearch(search.trim())
 							refRBSheet.current?.close()
 							navigation.navigate('AdvancedSearch')
 						}}
