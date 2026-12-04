@@ -1,30 +1,5 @@
 #!/bin/bash
 
-
-# Path to the Xcode project file
-PATH_PBXPROJ_FILE="ios/DaystarRNApp.xcodeproj/project.pbxproj"
-
-# 1. Check if the file exists
-if [ ! -f "$PATH_PBXPROJ_FILE" ]; then
-    echo "❌ Error: The file $PATH_PBXPROJ_FILE does not exist. Make sure you are in the project root."
-    exit 1
-fi
-
-# 2. Extract the current CURRENT_PROJECT_VERSION (Build Number)
-CURRENT_BUILD=$(grep -oE 'CURRENT_PROJECT_VERSION = [0-9]+' "$PATH_PBXPROJ_FILE" | head -n 1 | awk '{print $3}')
-
-if [ -z "$CURRENT_BUILD" ]; then
-    echo "❌ Error: 'CURRENT_PROJECT_VERSION' not found in $PATH_PBXPROJ_FILE."
-    exit 1
-fi
-
-CURRENT_VERSION=$(grep -oE 'MARKETING_VERSION = [0-9\.]+' "$PATH_PBXPROJ_FILE" | head -n 1 | awk '{print $3}')
-
-if [ -z "$CURRENT_VERSION" ]; then
-    echo "❌ Error: 'MARKETING_VERSION' not found in $PATH_PBXPROJ_FILE."
-    exit 1
-fi
-
 # Path to the Android build.gradle file in React Native
 GRADLE_FILE="android/app/build.gradle"
 

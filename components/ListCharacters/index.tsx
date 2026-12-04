@@ -34,6 +34,7 @@ const sortZA = require("./assets/sort_za.png")
 export default function ListCharacters({ characters, isLoading, showResults = false, showLoadingAtEnd = false, showSort = true }: ListCharactersProps) {
 	
 	const { 
+		textSearch,
 		filterSpecie,
 		filterCharacters,
 		isFavorite,
@@ -73,6 +74,9 @@ export default function ListCharacters({ characters, isLoading, showResults = fa
 	
 	let nFilters = filterCharacters !== 'all' ? 1 : 0
 	if(filterSpecie !== 'all') {
+		nFilters++
+	}
+	if(textSearch) {
 		nFilters++
 	}
 	
